@@ -93,6 +93,7 @@ class WaterWidget : AppWidgetProvider() {
                 v.setViewVisibility(R.id.wtitle, show)
                 v.setViewVisibility(R.id.wsub, show)
             }
+            v.setOnClickPendingIntent(R.id.wadd150, addIntent(context, 150))
             v.setOnClickPendingIntent(R.id.wadd250, addIntent(context, 250))
             v.setOnClickPendingIntent(R.id.wadd500, addIntent(context, 500))
             val open = PendingIntent.getActivity(
