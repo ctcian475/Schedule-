@@ -23,7 +23,7 @@ class ReminderReceiver : BroadcastReceiver() {
         )
         val n = Notification.Builder(context, Reminder.CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Roz")
+            .setContentTitle("Schedule")
             .setContentText("Time to tick your habits for today.")
             .setContentIntent(pi)
             .setAutoCancel(true)

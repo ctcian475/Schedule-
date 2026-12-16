@@ -1,4 +1,4 @@
-# Roz
+# Schedule
 
 Habit tracker Android app. The app is a WebView around `app/src/main/assets/index.html`.
 

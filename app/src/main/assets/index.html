@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Roz</title>
-<meta name="claude:search" content="Roz is a daily habit tracker for the phone. You tap a habit once for done, twice for a weak attempt, and see streaks, a month grid like a printed habit sheet, and weekly and monthly reports, plus a water tab with a tank that fills as you add glasses, bottles or custom amounts. It looks like a calm paper-and-ink planner with round tick marks. Also called habit tracker, streak app, monthly habit grid.">
+<title>Schedule</title>
+<meta name="claude:search" content="Schedule is a daily habit tracker for the phone. You tap a habit once for done, twice for a weak attempt, and see streaks, a month grid like a printed habit sheet, and weekly and monthly reports, plus a water tab with a tank that fills as you add glasses, bottles or custom amounts. It looks like a calm paper-and-ink planner with round tick marks. Also called habit tracker, streak app, monthly habit grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -303,7 +303,7 @@ function isDark(){
   try{return window.matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}
 }
 ensure();applyTheme();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(e&&(e.name==='QuotaExceededError'||e.code===22))showToast('Storage is full. Remove a challenge photo to free space.')}mem=S}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(e&&(e.name==='QuotaExceededError'||e.code===22))showToast('Storage is full. Remove a challenge photo to free space.')}mem=S;syncNative()}
 function val(id,k){var d=S.log[k];return d&&d[id]||0}
 function setVal(h,k,v){
   if(!S.log[k])S.log[k]={};
@@ -775,11 +775,26 @@ function vChallenge(){
   return h;
 }
 
+function syncNative(){
+  try{if(window.RozNative&&RozNative.syncWater){var k=dk(todayD());RozNative.syncWater(k,wsum(k),S.water.goal)}}catch(e){}
+}
+function consumePending(){
+  try{
+    if(!(window.RozNative&&RozNative.takePendingWater))return;
+    var arr=JSON.parse(RozNative.takePendingWater()||'[]');
+    arr.forEach(function(x){
+      if(!S.water.log[x.d])S.water.log[x.d]=[];
+      S.water.log[x.d].push({ml:x.ml,t:x.t});
+    });
+    if(arr.length)save();
+  }catch(e){}
+}
+window.rozResume=function(){consumePending();render()};
 function vReminders(){
   var h=pageHead('App features','Reminders');
-  if(!(window.RozNative&&RozNative.setReminder))return h+'<div class="hrow"><p class="sub">Daily reminders work in the Roz Android app. Install the app to use them.</p></div>';
+  if(!(window.RozNative&&RozNative.setReminder))return h+'<div class="hrow"><p class="sub">Daily reminders work in the Schedule Android app. Install the app to use them.</p></div>';
   var p=String(RozNative.getReminder()).split(','),on=p[0]==='true',hh=pad(parseInt(p[1],10)||20),mm=pad(parseInt(p[2],10)||0);
-  return h+'<div class="hrow"><label class="tg" for="remon"><input type="checkbox" id="remon"'+(on?' checked':'')+'><b>Remind me every day</b></label><div class="tg"><label class="sub" for="remtime">Time</label><input type="time" id="remtime" value="'+hh+':'+mm+'" style="width:auto"></div><div class="acts"><button class="btn pri" data-act="remsave">Save reminder</button></div><p class="sub">You get one notification a day. Tap it to open Roz. Allow notifications if Android asks.</p></div>';
+  return h+'<div class="hrow"><label class="tg" for="remon"><input type="checkbox" id="remon"'+(on?' checked':'')+'><b>Remind me every day</b></label><div class="tg"><label class="sub" for="remtime">Time</label><input type="time" id="remtime" value="'+hh+':'+mm+'" style="width:auto"></div><div class="acts"><button class="btn pri" data-act="remsave">Save reminder</button></div><p class="sub">You get one notification a day. Tap it to open Schedule. Allow notifications if Android asks.</p></div>';
 }
 window.rozBack=function(){
   var d=document.getElementById('drawer');
@@ -803,7 +818,7 @@ var NAV_MAIN=[['today','Today'],['month','Month'],['water','Water'],['challenge'
 var NAV_APP=[['theme','Appearance'],['reminders','Reminders'],['holidays','Holidays and freeze'],['weight','Weight log'],['badges','Badges'],['backup','Backup and restore']];
 function navItem(t){return '<button class="di'+(tab===t[0]?' on':'')+'" data-act="tab" data-t="'+t[0]+'"'+(tab===t[0]?' aria-current="page"':'')+'>'+(ICON[t[0]]||ICON2[t[0]])+'<span>'+t[1]+'</span></button>'}
 function drawerHtml(){
-  return '<div class="dh"><div><b class="brand">Roz</b><span class="sub">Habit tracker</span></div><button class="iconbtn" data-act="menuclose" id="dclose" aria-label="Close menu">&times;</button></div>'+
+  return '<div class="dh"><div><b class="brand">Schedule</b><span class="sub">Habit tracker</span></div><button class="iconbtn" data-act="menuclose" id="dclose" aria-label="Close menu">&times;</button></div>'+
     '<div class="dg">Main</div>'+NAV_MAIN.map(navItem).join('')+'<div class="dg">App features</div>'+NAV_APP.map(navItem).join('');
 }
 function setMenu(open){
@@ -822,7 +837,7 @@ function render(){
   var gw=document.getElementById('gw'),sl=gw?gw.scrollLeft:null,sy=window.scrollY;
   app.innerHTML=(VIEWS[tab]||vToday)();
   document.getElementById('tabs').innerHTML=TABS.map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" data-act="tab" data-t="'+t[0]+'"'+(tab===t[0]?' aria-current="page"':'')+'>'+ICON[t[0]]+t[1]+'</button>'}).join('');
-  document.getElementById('apptitle').textContent=TITLES[tab]||'Roz';
+  document.getElementById('apptitle').textContent=TITLES[tab]||'Schedule';
   var g2=document.getElementById('gw');
   if(g2){
     if(scrollMonth){var t=todayD();var col=(t.getFullYear()===mCur.getFullYear()&&t.getMonth()===mCur.getMonth())?t.getDate():1;g2.scrollLeft=Math.max(0,(col-4)*30);scrollMonth=false}
@@ -973,6 +988,7 @@ document.addEventListener('input',function(e){
   if(el.id==='mnote'){S.notes[el.dataset.ym]=el.value;save()}
   if(el.dataset&&el.dataset.cc){S.custom[el.dataset.cc]=el.value;S.theme='custom';applyTheme();save();flip('#themeseg button','t','custom')}
 });
+consumePending();syncNative();
 render();
 })();
 </script>

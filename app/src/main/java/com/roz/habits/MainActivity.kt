@@ -30,6 +30,14 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun syncWater(date: String, total: Int, goal: Int) {
+            WaterStore.sync(this@MainActivity, date, total, goal)
+        }
+
+        @JavascriptInterface
+        fun takePendingWater(): String = WaterStore.takePending(this@MainActivity)
+
+        @JavascriptInterface
         fun getReminder(): String {
             val p = Reminder.prefs(this@MainActivity)
             return p.getBoolean("on", false).toString() + "," +
@@ -96,6 +104,13 @@ class MainActivity : Activity() {
             return
         }
         super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::web.isInitialized) {
+            web.evaluateJavascript("window.rozResume&&window.rozResume()", null)
+        }
     }
 
     @Deprecated("Deprecated in Java")
