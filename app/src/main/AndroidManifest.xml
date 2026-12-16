@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
-        android:label="Roz"
+        android:label="Schdele"
         android:icon="@drawable/icon"
         android:theme="@style/AppTheme">
 
